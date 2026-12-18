@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css.css">
+  <script src="script.js" defer></script>
+  <title>ประวัติส่วนตัว| อภินพ แก้วประเสริฐ</title>
+</head>
+
+<body>
+  <header class="profile">
+    <h1>We finally met. ⸜( ˶>ᴗ<˶)⸝♡</h1>
+    <h1>────୨ৎ────</h1>
+    <div class="avatar">
+      <!-- เปลี่ยนเป็นรูปจริง: ลบ <svg> แล้วใส่ <img src="photo.jpg" alt="รูปของฉัน"> -->
+      <img src="Pro Pic.jpg" alt="รูปของฉัน">
+      <circle cx="12" cy="9" r="4.5" />
+      <path d="M3 24c0-5 4-8.5 9-8.5s9 3.5 9 8.5z" />
+      </svg>
+    </div>
+    <h1>อภินพ แก้วประเสริฐ</h1>
+    <p>นักศึกษาจากมหาวิทยาลัยราชมงคล ธัญบุรี ภาควิชาวิทยาศาสตร์และเทตโนโลยี สาขาวิทยาการคอมพิวเตอร์ ชั้นปีที่ 3</p>
+    <a class="scroll-hint" href="#about">เลื่อนลง ↓</a>
+  </header>
+
+  <main class="chat" id="about">
+
+    <section class="message left">
+      <h2>เกี่ยวกับฉัน</h2>
+      <p>รหัสนักศึกษา: 116710905094-4</p>
+      <p>ชื่อ-นามสกุล: อภินพ แก้วประเสริฐ</p>
+      <p>ชื้อเล่น: โช</p>
+      <p>อายุ: 20 ปี</p>
+    </section>
+
+    <section class="message right">
+      <h2>การศึกษา</h2>
+      <p>ประถมศึกษา: โรงเรียนวัดคลองชัน</p>
+      <p>มัธยมต้น: โรงเรียนเตรียมอุดมศึกษาพัฒนาการ ปทุมธานี</p>
+      <p>มัธยมปลาย: โรงเรียนเตรียมอุดมศึกษาพัฒนาการ ปทุมธานี</p>
+      <p>ปริญญาตรี: มหาวิทยาสัยเทคโนโลยีราชมงคล ธัญบุรี</p>
+    </section>
+
+    <section class="message left">
+      <h2>ทักษะ</h2>
+      <p>Python</p>
+      <p>HTML</p>
+      <p>ตัดต่อวิดีโอ</p>
+    </section>
+
+    <section class="message right">
+      <h2>งานอดิเรก</h2>
+      <p>ฟังเพลง</p>
+      <p>เล่นเกม</p>
+      <p>วาดรูป</p>
+      <p>ฝึกทักษะใหม่ ๆ ที่สนใจ</p>
+    </section>
+
+    <div class="contact-wrap">
+      <button type="button" class="btn-load" id="contactBtn">
+        <span class="btn-text">ติดต่อฉัน</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Pop-up ติดต่อฉัน -->
+  <div class="modal" id="contactModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="closeBtn" aria-label="ปิด">&times;</button>
+      <h2 id="modalTitle">ติดต่อฉัน</h2>
+
+      <form id="contactForm">
+        <!-- placeholder=" " (เว้นวรรค) ใช้ให้ CSS ตรวจว่าช่องว่างหรือไม่ ไม่ได้เป็นชื่อช่อง -->
+        <div class="field">
+          <input type="text" id="name" placeholder=" " required autocomplete="name">
+          <label for="name">ชื่อ</label>
+        </div>
+        <div class="field">
+          <input type="email" id="email" placeholder=" " required autocomplete="email">
+          <label for="email">อีเมล</label>
+        </div>
+        <div class="field">
+          <input type="text" id="subject" placeholder=" " required>
+          <label for="subject">หัวเรื่อง</label>
+        </div>
+        <div class="field">
+          <textarea id="message" rows="4" placeholder=" " required></textarea>
+          <label for="message">ข้อความ</label>
+        </div>
+        <button type="submit" class="btn-submit">ส่งข้อความ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">✓ ส่งข้อความเสร็จสิ้น</div>
+
+</body>
+
+</html>
