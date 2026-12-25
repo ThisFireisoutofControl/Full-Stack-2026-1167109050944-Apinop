@@ -1,0 +1,367 @@
+    /* ===== สีหลัก แก้ตรงนี้ได้เลย ===== */
+    :root {
+      --bg: #eef1f6;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --left-bubble: #ffffff;
+      --right-bubble: #3b82f6;
+      --right-text: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Sarabun", "Noto Sans Thai", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ===== ส่วนหัว: รูปและชื่อ ===== */
+    .profile {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;          /* เต็มจอพอดีบนมือถือ */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;     /* จัดรูป ชื่อ คำอธิบาย ให้อยู่กลางจอแนวตั้ง */
+      align-items: center;
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 5px solid #fff;
+      background: #cbd5e1;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .avatar svg,
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+    }
+
+    .profile p { color: var(--muted); }
+
+    .scroll-hint {
+      position: absolute;          /* ตรึงไว้ล่างสุด ไม่ดันเนื้อหาออกจากกลางจอ */
+      bottom: 32px;
+      left: 50%;
+      margin-left: -3em;
+      width: 6em;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      animation: bounce 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      50% { transform: translateY(8px); }
+    }
+
+    /* ===== ส่วนแชท ===== */
+    .chat {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .message {
+      position: relative;
+      max-width: 75%;
+      padding: 18px 22px;
+      border-radius: 22px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .message h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    /* หางของกรอบแชท */
+    .message::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ฝั่งซ้าย */
+    .left {
+      align-self: flex-start;
+      background: var(--left-bubble);
+      border-bottom-left-radius: 0;
+    }
+
+    .left::after {
+      left: -12px;
+      width: 12px;
+      background: var(--left-bubble);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+
+    /* ฝั่งขวา */
+    .right {
+      align-self: flex-end;
+      background: var(--right-bubble);
+      color: var(--right-text);
+      border-bottom-right-radius: 0;
+    }
+
+    .right::after {
+      right: -12px;
+      width: 12px;
+      background: var(--right-bubble);
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 80px 20px 40px;
+      font-size: 0.9rem;
+    }
+
+    /* ===== เอฟเฟกต์เด้งเข้ามาตอนเลื่อน (เบราว์เซอร์ที่ไม่รองรับจะแสดงปกติ) ===== */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .message {
+          animation: linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 90%;
+        }
+        .left  { animation-name: from-left; }
+        .right { animation-name: from-right; }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-hint { animation: none; }
+    }
+
+    @keyframes from-left {
+      from { opacity: 0; transform: translate(-60px, 30px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    @keyframes from-right {
+      from { opacity: 0; transform: translate(60px, 30px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ===== ปุ่ม "ติดต่อฉัน" (loading button) ===== */
+    .contact-wrap {
+      display: flex;
+      justify-content: center;
+      min-height: 60px;
+    }
+
+    .btn-load {
+      position: relative;
+      min-width: 180px;
+      padding: 14px 36px;
+      border: none;
+      border-radius: 999px;
+      background: var(--right-bubble);
+      color: #fff;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-load:hover { transform: translateY(-2px); }
+
+    /* ต้องกำหนดเอง เพราะ display ของปุ่มจะทับ attribute hidden */
+    .btn-load[hidden] { display: none; }
+
+    .btn-load .spinner {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      margin: -11px 0 0 -11px;
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .btn-load.loading { cursor: wait; pointer-events: none; }
+    .btn-load.loading .btn-text { visibility: hidden; }
+    .btn-load.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Pop-up ===== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.55);
+      animation: fade 0.2s ease;
+    }
+
+    .modal[hidden] { display: none; }
+
+    .modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px 28px 28px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: pop 0.25s ease;
+    }
+
+    .modal-box h2 { margin-bottom: 22px; }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.8rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { background: #f1f5f9; }
+
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes pop  { from { opacity: 0; transform: scale(0.92) translateY(10px); } }
+
+    /* ===== Floating label ===== */
+    .field {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 22px 14px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field label {
+      position: absolute;
+      top: 16px;
+      left: 15px;
+      color: var(--muted);
+      pointer-events: none;
+      transform-origin: left top;
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--right-bubble);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    /* label ลอยขึ้นเมื่อโฟกัสหรือมีข้อความในช่อง */
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label,
+    .field textarea:focus + label,
+    .field textarea:not(:placeholder-shown) + label {
+      transform: translateY(-11px) scale(0.78);
+    }
+
+    .field input:focus + label,
+    .field textarea:focus + label {
+      color: var(--right-bubble);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--right-bubble);
+      color: #fff;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .btn-submit:hover { filter: brightness(1.08); }
+
+    /* ===== Toast แจ้งเตือนมุมกลางล่าง ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 30px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ===== มือถือ ===== */
+    @media (max-width: 520px) {
+      .message { max-width: 88%; }
+      .avatar { width: 130px; height: 130px; }
+      .profile h1 { font-size: 1.6rem; }
+    }
