@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ระบบค้นหา กรองตามประเภท และใส่ตะกร้าพร้อมดูราคารวม</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+        }
+    </style>
+</head>
+
+<body class="bg-body-tertiary">
+    <main class="container py-4">
+        <h1 class="h3 mb-4">ร้านค้าของเรา</h1>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form id="form" class="card card-body mb-3">
+                    <h2 class="h5">เพิ่มสินค้า</h2>
+                    <div class="row g-2">
+                        <div class="col-sm-4"><label class="form-label" for="name">ชื่อสินค้า</label><input id="name"
+                                class="form-control" required></div>
+                        <div class="col-sm-3"><label class="form-label" for="type">ประเภท</label><select id="type"
+                                class="form-select" required></select></div>
+                        <div class="col-sm-3"><label class="form-label" for="price">ราคา (บาท)</label><input id="price"
+                                type="number" min="0.01" step="0.01" class="form-control" required></div>
+                        <div class="col-sm-2 d-flex align-items-end"><button
+                                class="btn btn-primary w-100">เพิ่ม</button></div>
+                    </div>
+                </form>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-8"><input id="search" type="search" class="form-control"
+                            placeholder="ค้นหาชื่อสินค้า" aria-label="ค้นหาชื่อสินค้า"></div>
+                    <div class="col-sm-4"><select id="filter" class="form-select"
+                            aria-label="กรองประเภทสินค้า"></select></div>
+                </div>
+                <div id="products" class="row g-3"></div>
+            </div>
+            <aside class="col-lg-4">
+                <div class="card">
+                    <div class="card-header fw-semibold">ตะกร้าสินค้า (<span id="count">0</span> ชิ้น)</div>
+                    <ul id="cart" class="list-group list-group-flush"></ul>
+                    <div class="card-footer d-flex justify-content-between fs-5 fw-bold"><span>ราคารวม</span><span
+                            id="total"></span></div>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <script>
+        const types = ['อิเล็กทรอนิกส์', 'เสื้อผ้า', 'อาหารและเครื่องดื่ม', 'ของใช้ในบ้าน'];
+        const $ = id => document.getElementById(id);
+        const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
+        const save = () => { try { localStorage.setItem('products', JSON.stringify(products)); localStorage.setItem('cart', JSON.stringify(cart)); } catch { } };
+        const baht = n => n.toLocaleString('th-TH', { style: 'currency', currency: 'THB' });
+
+        let products = load('products', [
+            { id: 1, name: 'หูฟังไร้สาย', type: types[0], price: 890 },
+            { id: 2, name: 'เสื้อยืดคอกลม', type: types[1], price: 199 },
+            { id: 3, name: 'กาแฟคั่วบด', type: types[2], price: 250 }
+        ]);
+        let cart = load('cart', {}); // { productId: จำนวน }
+
+        function el(tag, cls, text) {
+            const e = document.createElement(tag);
+            e.className = cls;
+            if (text !== undefined) e.textContent = text;
+            return e;
+        }
+        function button(cls, text, onClick) {
+            const b = el('button', 'btn ' + cls, text);
+            b.type = 'button';
+            b.onclick = onClick;
+            return b;
+        }
+        function change(id, step) {
+            cart[id] = (cart[id] || 0) + step;
+            if (cart[id] <= 0) delete cart[id];
+            save();
+            renderCart();
+        }
+        function renderProducts() {
+            const q = $('search').value.trim().toLowerCase();
+            const t = $('filter').value;
+            const list = products.filter(p => p.name.toLowerCase().includes(q) && (!t || p.type === t));
+            $('products').replaceChildren(...list.map(p => {
+                const col = el('div', 'col-sm-6 col-md-4');
+                const card = el('div', 'card h-100');
+                const body = el('div', 'card-body d-flex flex-column');
+                body.append(
+                    el('h3', 'h6 card-title', p.name),
+                    el('span', 'badge text-bg-secondary align-self-start', p.type),
+                    el('p', 'fs-5 fw-bold my-2', baht(p.price)),
+                    button('btn-success mt-auto', 'Add to cart', () => change(p.id, 1))
+                );
+                card.append(body);
+                col.append(card);
+                return col;
+            }));
+            if (!list.length) $('products').append(el('p', 'text-body-secondary', 'ไม่พบสินค้า ลองเปลี่ยนคำค้นหรือประเภท'));
+        }
+        function renderCart() {
+            let total = 0, count = 0;
+            const rows = products.filter(p => cart[p.id]).map(p => {
+                const qty = cart[p.id];
+                total += p.price * qty;
+                count += qty;
+                const li = el('li', 'list-group-item d-flex justify-content-between align-items-center gap-2');
+                const info = el('div', 'me-auto', p.name);
+                info.append(el('div', 'small text-body-secondary', baht(p.price) + ' × ' + qty));
+                li.append(info,
+                    button('btn-outline-secondary btn-sm', '−', () => change(p.id, -1)),
+                    button('btn-outline-secondary btn-sm', '+', () => change(p.id, 1)));
+                return li;
+            });
+            $('cart').replaceChildren(...rows);
+            if (!rows.length) $('cart').append(el('li', 'list-group-item text-body-secondary', 'ยังไม่มีสินค้าในตะกร้า'));
+            $('count').textContent = count;
+            $('total').textContent = baht(total);
+        }
+
+        $('type').add(new Option('เลือกประเภท', ''));
+        $('filter').add(new Option('ทุกประเภท', ''));
+        types.forEach(t => { $('type').add(new Option(t)); $('filter').add(new Option(t)); });
+
+        $('form').onsubmit = e => {
+            e.preventDefault();
+            const name = $('name').value.trim();
+            if (!name) return;
+            products.push({ id: Date.now(), name, type: $('type').value, price: Number($('price').value) });
+            e.target.reset();
+            $('search').value = $('filter').value = '';
+            save();
+            renderProducts();
+        };
+        $('search').oninput = $('filter').onchange = renderProducts;
+
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const theme = () => {
+            const root = document.documentElement;
+            root.setAttribute('data-bs-theme', root.dataset.theme || (dark.matches ? 'dark' : 'light'));
+        };
+        dark.addEventListener('change', theme);
+        new MutationObserver(theme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+        theme();
+        renderProducts();
+        renderCart();
+    </script>
+</body>
+
+</html>
